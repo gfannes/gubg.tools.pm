@@ -66,9 +66,9 @@ namespace org { namespace run {
                     else if (line->is_bullet && options_.state == "BLOCKED")
                         content.state = "[!]";
                     else if (line->is_bullet && options_.state == "HANDLED")
-                        content.state = "[<]";
-                    else if (line->is_bullet && options_.state == "PLANNED")
                         content.state = "[>]";
+                    else if (line->is_bullet && options_.state == "PLANNED")
+                        content.state = "[<]";
                     else if (line->is_bullet && options_.state == "ASSIGNED")
                         content.state = "[~]";
                     else if (line->is_bullet && options_.state == "CANCELED")
