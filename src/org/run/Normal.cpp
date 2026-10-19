@@ -3,10 +3,10 @@
 #include <org/tree/Content.hpp>
 #include <org/tree/Writer.hpp>
 
-#include <gubg/Strange.hpp>
 #include <gubg/file/Filesystem.hpp>
 #include <gubg/map.hpp>
 #include <gubg/mss.hpp>
+#include <gubg/Strange.hpp>
 #include <gubg/string/concat.hpp>
 
 #include <string>
@@ -23,67 +23,67 @@ namespace org { namespace run {
 
         if (options_.state || options_.tag)
         {
-            // Find node that corresponds with start of the primary range
-            tree::Node *node = nullptr;
+            for (const auto range: options_.ranges)
             {
-                MSS(options_.primary < options_.ranges.size());
-
-                // &todo: Take UTF8 into account: Helix's ranges are codepoints, not bytes
-                
-                const gubg::ix::Range &range = options_.ranges[options_.primary];
-                auto start = range.start();
-                if (start == tmp_str_.size() && start > 0 && range.empty())
-                    // When using org in Helix at the end of an unsaved file, the auto-save will move the cursor to an auto-added newline
-                    --start;
-
-                node = root_.find_ix(start);
-                MSS(!!node, log_.error() << "Could not find node" << std::endl);
-            }
-
-            {
-                tree::Line *line = std::get_if<tree::Line>(&node->data);
-                MSS(!!line);
-
-                tree::Content content;
-                MSS(content.parse(line->content));
-
-                if (options_.state)
+                // Find node that corresponds with start of the primary range
+                tree::Node *node = nullptr;
                 {
-                    if (options_.state == "-")
-                        content.state.reset();
-                    else if (line->is_bullet && options_.state == "TODO")
-                        content.state = "[ ]";
-                    else if (line->is_bullet && options_.state == "GO")
-                        content.state = "[*]";
-                    else if (line->is_bullet && options_.state == "WIP")
-                        content.state = "[/]";
-                    else if (line->is_bullet && options_.state == "DONE")
-                        content.state = "[x]";
-                    else if (line->is_bullet && options_.state == "QUESTION")
-                        content.state = "[?]";
-                    else if (line->is_bullet && options_.state == "INFO")
-                        content.state = "[i]";
-                    else if (line->is_bullet && options_.state == "BLOCKED")
-                        content.state = "[!]";
-                    else if (line->is_bullet && options_.state == "HANDLED")
-                        content.state = "[>]";
-                    else if (line->is_bullet && options_.state == "PLANNED")
-                        content.state = "[<]";
-                    else if (line->is_bullet && options_.state == "ASSIGNED")
-                        content.state = "[~]";
-                    else if (line->is_bullet && options_.state == "CANCELED")
-                        content.state = "[-]";
-                    else
-                        content.state = options_.state;
-                }
-                if (options_.tag)
-                {
-                    content.tags = gubg::string::concat(':', *options_.tag, ':');
+                    // &todo: Take UTF8 into account: Helix's ranges are codepoints, not bytes
+
+                    auto start = range.start();
+                    if (start == tmp_str_.size() && start > 0 && range.empty())
+                        // When using org in Helix at the end of an unsaved file, the auto-save will move the cursor to an auto-added newline
+                        --start;
+
+                    node = root_.find_ix(start);
+                    MSS(!!node, log_.error() << "Could not find node" << std::endl);
                 }
 
                 {
-                    MSS(content.serialize(tmp_str_));
-                    line->content = tmp_str_;
+                    tree::Line *line = std::get_if<tree::Line>(&node->data);
+                    MSS(!!line);
+
+                    tree::Content content;
+                    MSS(content.parse(line->content));
+
+                    if (options_.state)
+                    {
+                        if (options_.state == "-")
+                            content.state.reset();
+                        else if (line->is_bullet && options_.state == "TODO")
+                            content.state = "[ ]";
+                        else if (line->is_bullet && options_.state == "GO")
+                            content.state = "[*]";
+                        else if (line->is_bullet && options_.state == "WIP")
+                            content.state = "[/]";
+                        else if (line->is_bullet && options_.state == "DONE")
+                            content.state = "[x]";
+                        else if (line->is_bullet && options_.state == "QUESTION")
+                            content.state = "[?]";
+                        else if (line->is_bullet && options_.state == "INFO")
+                            content.state = "[i]";
+                        else if (line->is_bullet && options_.state == "BLOCKED")
+                            content.state = "[!]";
+                        else if (line->is_bullet && options_.state == "HANDLED")
+                            content.state = "[>]";
+                        else if (line->is_bullet && options_.state == "PLANNED")
+                            content.state = "[<]";
+                        else if (line->is_bullet && options_.state == "ASSIGNED")
+                            content.state = "[~]";
+                        else if (line->is_bullet && options_.state == "CANCELED")
+                            content.state = "[-]";
+                        else
+                            content.state = options_.state;
+                    }
+                    if (options_.tag)
+                    {
+                        content.tags = gubg::string::concat(':', *options_.tag, ':');
+                    }
+
+                    {
+                        MSS(content.serialize(tmp_str_));
+                        line->content = tmp_str_;
+                    }
                 }
             }
 

@@ -136,6 +136,7 @@ namespace org {
     {
         auto n = p.node("Options");
         n.attr("filepath", filepath);
+        n.attr("log_filepath", log_filepath);
         for (const auto &range : ranges)
         {
             auto nn = n.node("Range");
