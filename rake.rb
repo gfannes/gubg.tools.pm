@@ -22,7 +22,7 @@ namespace :"tools.pm" do
 		
 		cooker = Build::Cooker.new().option("c++.std", 20).option(mode).output("bin")
 
-		recipes = filter_recipes(args, %w[time_track pit pigr org/app org/ut])
+		recipes = filter_recipes(args, %w[time_track pit pigr])
 
 		cooker.generate(:ninja, *recipes).ninja()
 	end
